@@ -1,19 +1,73 @@
 <!DOCTYPE html>
-<html>
-  <head><title>Text Tool</title></head>
-  <body>
-    <h1>My First AI App</h1>
-    <textarea id="input" rows="6" cols="50" placeholder="Paste text here"></textarea>
-    <br>
-    <button id="btn">Count words</button>
-    <p id="result"></p>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feedback Summarizer</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; color: #1a1a1a; }
+    textarea { width: 100%; height: 160px; padding: 10px; font-size: 15px; box-sizing: border-box; }
+    button { margin-top: 10px; padding: 10px 18px; font-size: 15px; cursor: pointer; }
+    .card { border: 1px solid #ddd; border-radius: 8px; padding: 12px 14px; margin-top: 12px; }
+    .count { font-weight: 600; }
+    .quote { color: #555; font-style: italic; margin-top: 4px; }
+    .priority { background: #fff7e0; border: 1px solid #f0d78c; border-radius: 8px; padding: 12px 14px; margin-top: 16px; }
+    .warn { color: #a33; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <h1>Feedback Summarizer</h1>
+  <p>Paste customer feedback, one comment per line.</p>
+  <textarea id="input" placeholder="Checkout takes forever...&#10;Please add dark mode..."></textarea>
+  <br>
+  <button id="btn">Analyze</button>
+  <div id="result"></div>
 
-    <script>
-      document.getElementById("btn").addEventListener("click", function () {
-        const text = document.getElementById("input").value.trim();
-        const count = text === "" ? 0 : text.split(/\s+/).length;
-        document.getElementById("result").textContent = "Words: " + count;
+  <script>
+    // Later this function will call the AI. For now it returns fixed sample data.
+    function analyze(lines) {
+      return {
+        themes: [
+          { title: "Slow checkout/payment", count: 4, quote: "Checkout takes forever, I almost gave up." },
+          { title: "Dark mode requests", count: 4, quote: "Please add dark mode, my eyes hurt at night." },
+          { title: "Confusing onboarding", count: 3, quote: "I didn't know where to start after signing up." }
+        ],
+        priority: "Fix slow checkout first. It blocks payment, which ranks above feature requests."
+      };
+    }
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    document.getElementById("btn").addEventListener("click", function () {
+      const out = document.getElementById("result");
+      out.replaceChildren();
+
+      const lines = document.getElementById("input").value
+        .split("\n").map(l => l.trim()).filter(Boolean);
+
+      if (lines.length === 0) return;
+      if (lines.length < 5) {
+        out.appendChild(el("div", "warn", "Sample too small to be reliable (need at least 5 comments)."));
+        return;
+      }
+
+      const result = analyze(lines);
+
+      result.themes.forEach(function (t, i) {
+        const card = el("div", "card");
+        card.appendChild(el("div", "", (i + 1) + ". " + t.title));
+        card.appendChild(el("div", "count", t.count + " mentions"));
+        card.appendChild(el("div", "quote", "\u201C" + t.quote + "\u201D"));
+        out.appendChild(card);
       });
-    </script>
-  </body>
+
+      out.appendChild(el("div", "priority", "Suggested priority: " + result.priority));
+    });
+  </script>
+</body>
 </html>
