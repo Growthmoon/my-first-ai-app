@@ -1,8 +1,19 @@
 <!DOCTYPE html>
 <html>
-  <head><title>My First App</title></head>
+  <head><title>Text Tool</title></head>
   <body>
-    <h1>Hello, I'm becoming an AI builder</h1>
-    <p>This is my first page.</p>
+    <h1>My First AI App</h1>
+    <textarea id="input" rows="6" cols="50" placeholder="Paste text here"></textarea>
+    <br>
+    <button id="btn">Count words</button>
+    <p id="result"></p>
+
+    <script>
+      document.getElementById("btn").addEventListener("click", function () {
+        const text = document.getElementById("input").value.trim();
+        const count = text === "" ? 0 : text.split(/\s+/).length;
+        document.getElementById("result").textContent = "Words: " + count;
+      });
+    </script>
   </body>
 </html>
